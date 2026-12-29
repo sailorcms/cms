@@ -1342,6 +1342,8 @@
   "account_tokens_created_title": "Kopier nøkkelen",
   "account_tokens_created_description": "Dette er eneste gang den vises. Legg den inn i MCP-klienten din nå.",
   "account_tokens_command_label": "Legg til i Claude Code",
+  "account_tokens_server_name": "Navn i Claude Code",
+  "account_tokens_server_name_hint": "Må være ulikt serverne du allerede har der.",
   "account_tokens_last_used": "Sist brukt {date}",
   "account_tokens_never_used": "Aldri brukt",
   "account_tokens_expires_on": "Utløper {date}",

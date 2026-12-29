@@ -1342,6 +1342,8 @@
   "account_tokens_created_title": "Copy your token",
   "account_tokens_created_description": "This is the only time it's shown. Add it to your MCP client now.",
   "account_tokens_command_label": "Add to Claude Code",
+  "account_tokens_server_name": "Name in Claude Code",
+  "account_tokens_server_name_hint": "Must differ from the servers you already have there.",
   "account_tokens_last_used": "Last used {date}",
   "account_tokens_never_used": "Never used",
   "account_tokens_expires_on": "Expires {date}",

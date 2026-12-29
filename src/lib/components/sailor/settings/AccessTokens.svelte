@@ -14,6 +14,7 @@
   import * as Select from 'sailorcms/components/ui/select/index.js';
   import SettingsCard from './SettingsCard.svelte';
   import SettingRow from './SettingRow.svelte';
+  import { mcpServerName } from 'sailorcms/core/mcp/server-name';
   import { TOKEN_SCOPES, type TokenScope } from 'sailorcms/core/permissions';
   import { listMyTokens, createMyToken, revokeMyToken } from 'sailorcms/remote/tokens.remote';
   import { confirm } from 'sailorcms/core/ui/confirm.svelte';
@@ -61,9 +62,12 @@
   /** The new token's secret, shown once after creation. */
   let secret = $state<string | null>(null);
 
+  /** What to call the server in Claude Code: the site's name, unless that's taken there. */
+  let serverName = $state('');
+
   const claudeCommand = $derived(
     secret
-      ? `claude mcp add --transport http ${mcpName} ${mcpUrl} --header "Authorization: Bearer ${secret}"`
+      ? `claude mcp add --transport http ${mcpServerName(serverName || mcpName)} ${mcpUrl} --header "Authorization: Bearer ${secret}"`
       : ''
   );
 
@@ -74,6 +78,7 @@
   function openCreate() {
     form = newForm();
     secret = null;
+    serverName = mcpName;
     creating = true;
   }
 
@@ -151,6 +156,19 @@
       </Dialog.Header>
       <div class="flex flex-col gap-4">
         {@render copyable(secret)}
+        <Field
+          id="mcp-server-name"
+          label={m.account_tokens_server_name()}
+          hint={m.account_tokens_server_name_hint()}
+        >
+          <Input
+            id="mcp-server-name"
+            autocomplete="off"
+            spellcheck={false}
+            bind:value={serverName}
+            placeholder={mcpName}
+          />
+        </Field>
         <Field label={m.account_tokens_command_label()}>
           {@render copyable(claudeCommand)}
         </Field>
