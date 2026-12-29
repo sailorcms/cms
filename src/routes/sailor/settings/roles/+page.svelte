@@ -1,4 +1,12 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import { refreshAll } from '$app/navigation';
+  import SaveBar from 'sailorcms/components/sailor/settings/SaveBar.svelte';
+  import SettingRow from 'sailorcms/components/sailor/settings/SettingRow.svelte';
+  import SettingsCard from 'sailorcms/components/sailor/settings/SettingsCard.svelte';
+  import { postAction } from 'sailorcms/components/sailor/settings/post-action';
+  import { Switch } from 'sailorcms/components/ui/switch/index.js';
+  import { toast } from 'sailorcms/core/ui/toast';
   import SettingsPage from 'sailorcms/components/sailor/settings/SettingsPage.svelte';
   import { Badge } from 'sailorcms/components/ui/badge/index.js';
   import DataTable from 'sailorcms/components/sailor/table/DataTable.svelte';
@@ -10,6 +18,31 @@
   } from 'sailorcms/core/settings/types';
 
   const { data } = $props();
+
+  let allowRegistration = $state(untrack(() => data.allowRegistration));
+  let saving = $state(false);
+  const dirty = $derived(allowRegistration !== data.allowRegistration);
+  const defaultRole = $derived(
+    data.roleSettings.definitions[data.roleSettings.defaultRole]?.name ??
+      data.roleSettings.defaultRole
+  );
+
+  async function save() {
+    saving = true;
+    try {
+      const result = await postAction('save', allowRegistration ? { allowRegistration: 'on' } : {});
+      if (!result.ok) {
+        toast.error(result.error || m.settings_roles_save_failed());
+        return;
+      }
+      toast.success(m.settings_roles_saved());
+      await refreshAll();
+    } catch {
+      toast.error(m.settings_roles_save_failed());
+    } finally {
+      saving = false;
+    }
+  }
 
   const resources: BetterAuthResource[] = ['content', 'files', 'users', 'settings'];
   const actions: BetterAuthAction[] = ['create', 'read', 'update', 'delete'];
@@ -54,6 +87,15 @@
 </svelte:head>
 
 <SettingsPage>
+  <SettingsCard>
+    <SettingRow
+      id="allowRegistration"
+      label={m.settings_field_user_registration()}
+      hint={m.settings_user_registration_help({ role: defaultRole })}
+    >
+      <Switch id="allowRegistration" bind:checked={allowRegistration} disabled={!data.canUpdate} />
+    </SettingRow>
+  </SettingsCard>
   <DataTable items={rows} {columns}>
     {#snippet cellRenderer(item: Row, column: { key: string })}
       {#if column.key === 'role'}
@@ -101,3 +143,10 @@
     {/snippet}
   </DataTable>
 </SettingsPage>
+
+<SaveBar
+  {dirty}
+  {saving}
+  onSave={save}
+  onDiscard={() => (allowRegistration = data.allowRegistration)}
+/>

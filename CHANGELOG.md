@@ -22,6 +22,7 @@ All notable changes to SailorCMS are documented here.
 ### Changed
 
 - Settings: Site access and Roles sit together under **Access**, which replaces People.
+- **Let people sign up** moved from General to Roles, and says which role new users get.
 
 ## [2.8.0] - 29 December 2026
 

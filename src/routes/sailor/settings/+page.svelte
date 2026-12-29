@@ -34,7 +34,6 @@
         siteUrl: values.siteUrl,
         siteDescription: values.siteDescription,
         siteLang: values.siteLang ?? '',
-        ...(values.allowRegistration ? { allowRegistration: 'on' } : {}),
         ...(values.allowMcp ? { allowMcp: 'on' } : {})
       });
       if (result.ok) {
@@ -96,13 +95,6 @@
         contentLocales={data.contentLocales ?? []}
         disabled={readonly}
       />
-    </SettingRow>
-    <SettingRow
-      id="allowRegistration"
-      label={m.settings_field_user_registration()}
-      hint={m.settings_user_registration_help()}
-    >
-      <Switch id="allowRegistration" bind:checked={values.allowRegistration} disabled={readonly} />
     </SettingRow>
     <SettingRow
       id="allowMcp"

@@ -291,7 +291,11 @@ function matchDestinations(
     {
       label: m.settings_nav_roles_label,
       parent: m.nav_settings,
-      extras: [m.settings_nav_roles_description, m.settings_nav_roles_aliases],
+      extras: [
+        m.settings_nav_roles_description,
+        m.settings_nav_roles_aliases,
+        m.settings_field_user_registration
+      ],
       href: '/sailor/settings/roles',
       visible: flags.canSettings
     },

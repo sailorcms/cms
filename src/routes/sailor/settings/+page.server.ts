@@ -20,7 +20,6 @@ export const load: PageServerLoad = async ({ parent, locals, url }) => {
   const siteUrl = await SystemSettingsService.getSetting('site.url');
   const siteDescription = await SystemSettingsService.getSetting('site.description');
   const siteLang = await SystemSettingsService.getSetting('site.lang');
-  const allowRegistration = await SystemSettingsService.isRegistrationEnabled();
   const allowMcp = await isMcpEnabled();
 
   // Create header actions for payload preview
@@ -45,7 +44,6 @@ export const load: PageServerLoad = async ({ parent, locals, url }) => {
       siteUrl: siteUrl || '',
       siteDescription: siteDescription || '',
       siteLang: siteLang || '',
-      allowRegistration: allowRegistration,
       allowMcp
     },
     mcpUrl: mcpUrl(url.origin),
@@ -67,7 +65,6 @@ export const actions: Actions = {
     const siteUrl = formData.get('siteUrl') as string;
     const siteDescription = formData.get('siteDescription') as string;
     const siteLang = formData.get('siteLang') as string;
-    const allowRegistration = formData.get('allowRegistration') === 'on';
     const allowMcp = formData.get('allowMcp') === 'on';
 
     // BCP-47 sanity: letters, digits, dashes only. Empty string clears.
@@ -103,7 +100,6 @@ export const actions: Actions = {
               'Default language of the public site (BCP-47, e.g. en, nb-NO)'
             )
           : SystemSettingsService.deleteSetting('site.lang'),
-        SystemSettingsService.setRegistrationEnabled(allowRegistration),
         allowMcp
           ? SystemSettingsService.setSetting(
               MCP_ENABLED_SETTING,
