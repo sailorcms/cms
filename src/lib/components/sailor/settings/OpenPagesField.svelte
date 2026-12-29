@@ -35,12 +35,15 @@
   let timer: ReturnType<typeof setTimeout> | undefined;
   let asked = 0;
 
+  // The last list shows until a new one is in, so a page just picked leaves it here
+  const offered = $derived(found.filter(({ id }) => !value.includes(id)));
+
   // An address is typed with its slash; a word without one is a search
   const typed = $derived(search.trim().startsWith('/') ? normalizeOpenPath(search) : null);
 
   async function find(term: string) {
     const turn = ++asked;
-    const result = await findSitePages(term).catch(() => []);
+    const result = await findSitePages({ search: term, open: value }).catch(() => []);
     if (turn === asked) found = result;
   }
 
@@ -122,12 +125,12 @@
                 <span class="truncate">{m.settings_access_open_use({ path: typed })}</span>
               </Command.Item>
             </Command.Group>
-          {:else if found.length === 0}
+          {:else if offered.length === 0}
             <Command.Empty>{m.settings_access_open_none()}</Command.Empty>
           {/if}
-          {#if found.length > 0}
+          {#if offered.length > 0}
             <Command.Group>
-              {#each found as page (page.id)}
+              {#each offered as page (page.id)}
                 <Command.Item value={page.id} onSelect={() => addPage(page)}>
                   <span class="flex min-w-0 flex-col">
                     <span class="truncate">{page.title || page.paths[0]}</span>
