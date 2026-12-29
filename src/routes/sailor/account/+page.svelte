@@ -397,7 +397,7 @@
   {/if}
 
   {#if data.mcpUrl}
-    <AccessTokens mcpUrl={data.mcpUrl} />
+    <AccessTokens mcpUrl={data.mcpUrl} mcpName={data.mcpName} />
   {/if}
 
   <SettingsCard title={m.account_overview_title()} description={m.account_overview_description()}>

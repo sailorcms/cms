@@ -22,6 +22,7 @@ All notable changes to SailorCMS are documented here.
 ### Changed
 
 - Settings: Site access and Roles sit together under **Access**, which replaces People.
+- MCP servers go by the site's name rather than 'sailor', so several Sailor sites can be connected at once. Existing connections keep working under the name they have.
 - **Let people sign up** moved from General to Roles, and says which role new users get.
 
 ### Fixed

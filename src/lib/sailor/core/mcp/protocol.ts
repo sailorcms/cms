@@ -28,6 +28,8 @@ export interface McpTool {
 
 export interface McpServer {
   name: string;
+  /** The name to show people. */
+  title?: string;
   version: string;
   instructions?: string;
   tools: McpTool[];
@@ -120,7 +122,11 @@ export async function handleMcpRequest(request: Request, server: McpServer): Pro
           ? requested
           : SUPPORTED_PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: server.name, version: server.version },
+        serverInfo: {
+          name: server.name,
+          ...(server.title ? { title: server.title } : {}),
+          version: server.version
+        },
         ...(server.instructions ? { instructions: server.instructions } : {})
       });
     }

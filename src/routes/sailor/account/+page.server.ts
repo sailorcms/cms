@@ -16,6 +16,8 @@ import {
 import { getAccountProviderEmail } from 'sailorcms/core/utils/oauth-account.server';
 import { getConfiguredSocialProviders, KNOWN_SOCIAL_PROVIDERS } from 'sailorcms/core/auth.server';
 import { isMcpEnabled, mcpUrl } from 'sailorcms/core/mcp/endpoint.server';
+import { mcpServerName } from 'sailorcms/core/mcp/server-name';
+import { SystemSettingsService } from 'sailorcms/core/services/settings.server';
 
 export const load = async ({ locals, url }: { locals: App.Locals; url: URL }) => {
   // Authentication handled by hooks
@@ -112,7 +114,8 @@ export const load = async ({ locals, url }: { locals: App.Locals; url: URL }) =>
     connectableProviders,
     unconfiguredProviders,
     mailConfigured: await isMailConfigured(),
-    mcpUrl: (await isMcpEnabled()) ? mcpUrl(url.origin) : null
+    mcpUrl: (await isMcpEnabled()) ? mcpUrl(url.origin) : null,
+    mcpName: mcpServerName(await SystemSettingsService.getSetting('site.name'))
   };
 };
 

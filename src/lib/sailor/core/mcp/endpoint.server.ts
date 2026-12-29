@@ -9,13 +9,14 @@ import { roleCan } from '../security.server';
 import { scopesAllow, TOKEN_SCOPES } from '../permissions';
 import { resolveToken } from '../tokens.server';
 import { handleMcpRequest } from './protocol';
+import { mcpServerName } from './server-name';
 import { mcpTools } from './tools.server';
 
 export const MCP_PATH = '/sailor/api/mcp';
 export const MCP_ENABLED_SETTING = 'mcp.enabled';
 
 const INSTRUCTIONS =
-  'This is the content of a website managed with Sailor CMS. Call list_types to see which collections, globals and blocks exist, describe_type for the fields of one, then list_items, search and get_item to read content.';
+  'Call list_types to see which collections, globals and blocks exist, describe_type for the fields of one, then list_items, search and get_item to read content.';
 
 /** The endpoint's full URL on the site at `origin`. */
 export function mcpUrl(origin: string): string {
@@ -65,10 +66,13 @@ export async function handleMcp(event: RequestEvent): Promise<Response> {
       ? `Not available to this token: ${unavailable.join('; ')}. The user creates tokens under Account in the admin.`
       : ''
   ].filter(Boolean);
+  const siteName = await SystemSettingsService.getSetting('site.name');
+  const about = `This is the content of ${siteName || 'a website'}, managed with Sailor CMS.`;
   return handleMcpRequest(event.request, {
-    name: 'sailor',
+    name: mcpServerName(siteName),
+    title: siteName || undefined,
     version: '1.0.0',
-    instructions: [INSTRUCTIONS, ...notes].join(' '),
+    instructions: [about, INSTRUCTIONS, ...notes].join(' '),
     tools: mcpTools,
     allows: event.locals.security.hasPermission
   });

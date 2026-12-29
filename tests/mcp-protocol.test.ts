@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { mcpServerName } from '../src/lib/sailor/core/mcp/server-name';
 import {
   handleMcpRequest,
   SUPPORTED_PROTOCOL_VERSIONS,
@@ -59,6 +60,16 @@ async function rpc(method: string, params?: unknown) {
   return response.json();
 }
 
+describe('mcpServerName', () => {
+  it("makes the site's name safe for a command", () => {
+    expect(mcpServerName('Klaring')).toBe('klaring');
+    expect(mcpServerName('Kari & Co. $(rm -rf /)')).toMatch(/^[a-z0-9-]+$/);
+    expect(mcpServerName('Blåbær på Østlandet')).toMatch(/^[a-z0-9-]+$/);
+    expect(mcpServerName('A very long site name that goes on and on').length).toBeLessThan(33);
+    for (const none of [null, '', '  ', '!!!']) expect(mcpServerName(none)).toBe('sailor');
+  });
+});
+
 describe('handleMcpRequest', () => {
   it('negotiates the protocol version on initialize', async () => {
     const known = await rpc('initialize', { protocolVersion: '2025-06-18' });
@@ -68,6 +79,18 @@ describe('handleMcpRequest', () => {
 
     const unknown = await rpc('initialize', { protocolVersion: '1999-01-01' });
     expect(unknown.result.protocolVersion).toBe(SUPPORTED_PROTOCOL_VERSIONS[0]);
+  });
+
+  it('names the server for people when it has a title', async () => {
+    const response = await handleMcpRequest(
+      new Request('http://localhost/mcp', {
+        method: 'POST',
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
+      }),
+      { ...server, title: 'Klaring' }
+    );
+    const { result } = await response.json();
+    expect(result.serverInfo).toEqual({ name: 'test', title: 'Klaring', version: '1.0.0' });
   });
 
   it('rejects an unsupported protocol version header', async () => {

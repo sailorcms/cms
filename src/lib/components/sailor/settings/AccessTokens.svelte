@@ -23,7 +23,14 @@
   import { m } from '$sailor/i18n';
 
   /** Personal access tokens for MCP clients, which act as the signed-in user. */
-  let { mcpUrl }: { mcpUrl: string } = $props();
+  let {
+    mcpUrl,
+    mcpName
+  }: {
+    mcpUrl: string;
+    /** What the client calls this site, from its name. */
+    mcpName: string;
+  } = $props();
 
   const tokens = listMyTokens();
 
@@ -56,7 +63,7 @@
 
   const claudeCommand = $derived(
     secret
-      ? `claude mcp add --transport http sailor ${mcpUrl} --header "Authorization: Bearer ${secret}"`
+      ? `claude mcp add --transport http ${mcpName} ${mcpUrl} --header "Authorization: Bearer ${secret}"`
       : ''
   );
 
