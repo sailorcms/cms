@@ -198,9 +198,11 @@
   >
     {#each items as item, index (item.id)}
       <div
-        class="relative transition-all duration-200"
-        class:opacity-40={draggedIndex === index}
-        class:scale-95={draggedIndex !== -1 && index !== draggedIndex}
+        class={[
+          'relative transition-all duration-200',
+          draggedIndex === index && 'opacity-40',
+          draggedIndex !== -1 && index !== draggedIndex && 'scale-95'
+        ]}
         animate:gridFlip={{ duration: 300 }}
         data-drop-index={index}
       >

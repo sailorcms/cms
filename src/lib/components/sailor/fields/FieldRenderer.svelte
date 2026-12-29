@@ -187,15 +187,9 @@
           </InputGroup.Addon>
         </InputGroup.Root>
       {:else if field.type === 'wysiwyg' && wysiwygModule}
-        {#await wysiwygModule}
-          <div
-            class="text-muted-foreground text-hint border-input bg-input-bg flex items-center justify-center gap-2 rounded-lg border p-8"
-          >
-            <WakeLoader label={m.field_wysiwyg_loading()} />
-            {m.field_wysiwyg_loading()}
-          </div>
-        {:then m}
-          <m.default
+        <svelte:boundary>
+          {const Wysiwyg = $derived((await wysiwygModule).default)}
+          <Wysiwyg
             value={value || ''}
             mode={field.mode}
             enterKey={field.enterKey}
@@ -203,11 +197,20 @@
             required={field.required}
             onChange={updateValue}
           />
-        {:catch}
-          <div class="border-input bg-input-bg rounded-lg border p-4 text-center">
-            <p class="text-muted-foreground">{m.field_wysiwyg_load_failed()}</p>
-          </div>
-        {/await}
+          {#snippet pending()}
+            <div
+              class="text-muted-foreground text-hint border-input bg-input-bg flex items-center justify-center gap-2 rounded-lg border p-8"
+            >
+              <WakeLoader label={m.field_wysiwyg_loading()} />
+              {m.field_wysiwyg_loading()}
+            </div>
+          {/snippet}
+          {#snippet failed()}
+            <div class="border-input bg-input-bg rounded-lg border p-4 text-center">
+              <p class="text-muted-foreground">{m.field_wysiwyg_load_failed()}</p>
+            </div>
+          {/snippet}
+        </svelte:boundary>
       {:else if (field.type === 'string' || field.type === 'text') && field.marks?.length}
         <InlineTextField
           id={inputId}

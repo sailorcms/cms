@@ -905,8 +905,7 @@
       {const reachTop = $derived(reach?.top ?? DEFAULT_REACH_PX)}
       {const reachBottom = $derived(reach?.bottom ?? DEFAULT_REACH_PX)}
       <div
-        class="relative transition-opacity duration-200"
-        class:opacity-40={draggedId === node.id}
+        class={['relative transition-opacity duration-200', draggedId === node.id && 'opacity-40']}
         data-drag-item
         data-item-id={node.id}
         data-drop-index={index}

@@ -289,11 +289,12 @@
         <Dialog.Description>{selected.type} · {selected.slug}</Dialog.Description>
       </Dialog.Header>
       <div class="max-h-[60vh] min-h-24 overflow-auto rounded-md border p-3 text-xs">
-        {#await schemaHtml(selected.schema)}
-          <WakeLoader label={m.common_loading()} />
-        {:then html}
-          {@html html}
-        {/await}
+        <svelte:boundary>
+          {@html await schemaHtml(selected.schema)}
+          {#snippet pending()}
+            <WakeLoader label={m.common_loading()} />
+          {/snippet}
+        </svelte:boundary>
       </div>
       <Dialog.Footer>
         <Button variant="outline" onclick={() => (selected = null)}>{m.common_close()}</Button>

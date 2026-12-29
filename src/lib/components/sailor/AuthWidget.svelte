@@ -42,9 +42,12 @@
 </script>
 
 {#if user && editing}
-  {#await import('./on-page/EditRuntime.svelte') then { default: EditRuntime }}
+  <!-- Loaded only for editing; nothing shows while it loads -->
+  <svelte:boundary>
+    {const EditRuntime = $derived((await import('./on-page/EditRuntime.svelte')).default)}
     <EditRuntime />
-  {/await}
+    {#snippet pending()}{/snippet}
+  </svelte:boundary>
 {/if}
 
 {#if !loggedInOnly || user}

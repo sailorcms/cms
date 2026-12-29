@@ -324,9 +324,11 @@
         <div class="diff-source bg-muted/40 h-[55vh] shrink-0 overflow-auto rounded-md border">
           <div class="hljs language-json m-0 p-3 font-mono text-xs leading-snug whitespace-pre">
             {#each diffLinesHtml as line, i (i)}<span
-                class="diff-line"
-                class:added={line.kind === 'added'}
-                class:removed={line.kind === 'removed'}
+                class={[
+                  'diff-line',
+                  line.kind === 'added' && 'added',
+                  line.kind === 'removed' && 'removed'
+                ]}
               >
                 {@html line.html}{'\n'}
               </span>{/each}

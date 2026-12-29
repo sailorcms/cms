@@ -41,8 +41,10 @@
 {@render children()}
 
 <div
-  class="bg-background/95 pointer-events-none fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm transition-opacity duration-200"
-  class:opacity-0={ready}
+  class={[
+    'bg-background/95 pointer-events-none fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm transition-opacity duration-200',
+    ready && 'opacity-0'
+  ]}
   aria-hidden={ready}
   aria-live="polite"
 >

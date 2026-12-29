@@ -151,8 +151,7 @@
 <div class={containerClass} role="list" bind:this={listEl}>
   {#each items as item, index (item.id)}
     <div
-      class="relative transition-opacity duration-200"
-      class:opacity-40={draggedIndex === index}
+      class={['relative transition-opacity duration-200', draggedIndex === index && 'opacity-40']}
       animate:flip={{ duration: 300 }}
       role="listitem"
       data-drop-index={index}
