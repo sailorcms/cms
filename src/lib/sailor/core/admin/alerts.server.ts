@@ -10,6 +10,7 @@
  */
 import { m } from '$sailor/i18n';
 import { isMailHealthy } from 'sailorcms/utils/mail/server';
+import { getSiteAccess } from '../access/site-access.server';
 import type { AdminAlert } from './alerts';
 
 export async function getAdminAlerts(canViewSettings: boolean): Promise<AdminAlert[]> {
@@ -24,6 +25,18 @@ export async function getAdminAlerts(canViewSettings: boolean): Promise<AdminAle
       title: m.sidebar_mail_unhealthy_title(),
       description: m.sidebar_mail_unhealthy_action(),
       href: '/sailor/settings/mail'
+    });
+  }
+
+  // So a site isn't launched with the lock, or the noindex, still on
+  const { level } = await getSiteAccess();
+  if (level !== 'public') {
+    alerts.push({
+      id: 'site-access',
+      kind: 'access',
+      title: level === 'password' ? m.alert_access_password() : m.alert_access_unlisted(),
+      description: m.alert_access_action(),
+      href: '/sailor/settings/access'
     });
   }
 

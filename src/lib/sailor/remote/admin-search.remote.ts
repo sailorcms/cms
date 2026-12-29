@@ -282,6 +282,13 @@ function matchDestinations(
       visible: flags.canSettings
     },
     {
+      label: m.settings_nav_access_label,
+      parent: m.nav_settings,
+      extras: [m.settings_access_description, m.settings_nav_access_aliases],
+      href: '/sailor/settings/access',
+      visible: flags.canSettings
+    },
+    {
       label: m.settings_nav_roles_label,
       parent: m.nav_settings,
       extras: [m.settings_nav_roles_description, m.settings_nav_roles_aliases],

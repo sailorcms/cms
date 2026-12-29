@@ -2,6 +2,7 @@
   import type { AdminAlert, AdminAlertKind } from 'sailorcms/core/admin/alerts';
   import type { Component } from 'svelte';
   import MailWarning from '@lucide/svelte/icons/mail-warning';
+  import Lock from '@lucide/svelte/icons/lock';
   import AlertCircle from '@lucide/svelte/icons/alert-circle';
 
   let {
@@ -16,7 +17,8 @@
   // adding a new kind in alerts.ts without adding an icon here is a type
   // error rather than a silent fallback at runtime.
   const ICON_BY_KIND: Record<AdminAlertKind, Component<any>> = {
-    mail: MailWarning
+    mail: MailWarning,
+    access: Lock
   };
 </script>
 

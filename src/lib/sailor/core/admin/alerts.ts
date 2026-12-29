@@ -7,7 +7,7 @@
  * icon in the sidebar's `admin-alerts.svelte` component. The `Record` typing
  * there forces the icon-table to stay exhaustive.
  */
-export type AdminAlertKind = 'mail';
+export type AdminAlertKind = 'mail' | 'access';
 
 export type AdminAlert = {
   /** Stable key — used as the `{#each}` key and for client-side de-dup. */

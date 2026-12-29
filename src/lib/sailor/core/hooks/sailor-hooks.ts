@@ -27,6 +27,7 @@ import {
   recordBrokenLink
 } from 'sailorcms/core/redirects/redirects.server';
 import { redirectLocation } from 'sailorcms/core/redirects/paths';
+import { guardSite, stampAccess, type PasswordPage } from '../access/site-access.server';
 import { getAudienceConfig } from '../settings/audiences';
 import { injectAudienceMarkup } from '../content/audience-page';
 
@@ -190,6 +191,30 @@ export interface SailorHookOptions {
    * ```
    */
   resolveAudience?: (event: RequestEvent) => string | null | undefined;
+
+  /**
+   * The page a visitor gets while the site needs a password (Settings → Access), as a
+   * whole HTML document, in place of Sailor's own. Its form posts `password` and `next`
+   * to `action`; Sailor checks the password and sends the visitor on. The values are
+   * escaped, so they go into the HTML as they are. Styles go inline: the site's own
+   * routes are locked.
+   *
+   * ```ts
+   * handleSailorHooks(event, resolve, {
+   *   passwordPage: ({ lang, action, next, error, text }) => `<!doctype html>
+   *     <html lang="${lang}">
+   *       <title>${text.title}</title>
+   *       <form method="post" action="${action}">
+   *         <input type="hidden" name="next" value="${next}">
+   *         <label>${text.label} <input type="password" name="password" required></label>
+   *         ${error ? `<p role="alert">${error}</p>` : ''}
+   *         <button>${text.button}</button>
+   *       </form>
+   *     </html>`
+   * });
+   * ```
+   */
+  passwordPage?: PasswordPage;
 }
 
 /**
@@ -248,6 +273,19 @@ async function handleSailorRequest(
     hasPermission: (action, resource) => roleCan(event.locals.user?.role, action, resource)
   };
 
+  // Resolve the user's preferred locale, then run `resolve(event)` inside
+  // the AsyncLocalStorage scope. `getLocale()` reads from this store via
+  // our `overwriteGetLocale` install at module load, so all `m.foo()` calls
+  // during render see the right locale. Request-safe across concurrency.
+  const locale = resolveRequestLocale(
+    event.locals.user,
+    event.request.headers.get('accept-language')
+  );
+
+  // Settings → Access: a locked site answers here, before anything of it is read
+  const access = await localeStore.run(locale, () => guardSite(event, options?.passwordPage));
+  if (access instanceof Response) return access;
+
   // Apply ACL protection for admin routes
   if (isAdminPath(event.url.pathname)) {
     // Redirect authenticated users away from auth pages
@@ -283,15 +321,6 @@ async function handleSailorRequest(
       throw error(500, 'Internal server error during access control check');
     }
   }
-
-  // Resolve the user's preferred locale, then run `resolve(event)` inside
-  // the AsyncLocalStorage scope. `getLocale()` reads from this store via
-  // our `overwriteGetLocale` install at module load, so all `m.foo()` calls
-  // during render see the right locale. Request-safe across concurrency.
-  const locale = resolveRequestLocale(
-    event.locals.user,
-    event.request.headers.get('accept-language')
-  );
 
   const isAdminRoute = isAdminPath(event.url.pathname);
 
@@ -416,5 +445,5 @@ async function handleSailorRequest(
     recordBrokenLink(event.url.pathname, event.request.headers.get('referer'));
   }
 
-  return response;
+  return stampAccess(response, access);
 }

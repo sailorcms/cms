@@ -5,6 +5,9 @@ import type { InferSelectModel } from 'drizzle-orm';
 
 export type SystemSetting = InferSelectModel<typeof settings>;
 
+/** The site password's hash. Read by key only, so it never travels with the other settings. */
+export const SITE_PASSWORD_KEY = 'access.password';
+
 export class SystemSettingsService {
   /**
    * Get a setting by key
@@ -82,11 +85,11 @@ export class SystemSettingsService {
   }
 
   /**
-   * Get all settings
+   * Every setting but the site password's hash, which no caller should pass on
    */
   static async getAllSettings(): Promise<SystemSetting[]> {
     try {
-      return await db.select().from(settings);
+      return await db.select().from(settings).where(ne(settings.key, SITE_PASSWORD_KEY));
     } catch (error) {
       // During prerendering, database might not be available
       console.warn('Could not load settings from database during prerender:', error);

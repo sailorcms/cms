@@ -5,6 +5,7 @@
   import type { Component } from 'svelte';
   import { page } from '$app/state';
   import Globe from '@lucide/svelte/icons/globe';
+  import Lock from '@lucide/svelte/icons/lock';
   import Shield from '@lucide/svelte/icons/shield';
   import Tags from '@lucide/svelte/icons/tags';
   import Search from '@lucide/svelte/icons/search';
@@ -38,6 +39,12 @@
           description: m.settings_page_description(),
           href: '/sailor/settings',
           icon: Globe
+        },
+        {
+          label: m.settings_nav_access_label(),
+          description: m.settings_access_description(),
+          href: '/sailor/settings/access',
+          icon: Lock
         }
       ]
     },
@@ -154,7 +161,7 @@
 {#snippet tabs()}
   <!-- Runs edge to edge of the page's padding, so pills scroll out under the edge -->
   <nav
-    class="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6"
+    class="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6"
     aria-label={m.settings_page_title()}
   >
     {#each groups.flatMap((group) => group.items) as item (item.href)}

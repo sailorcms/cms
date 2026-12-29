@@ -40,6 +40,15 @@ export const sailorEnvVars = {
     schema: optional,
     description: 'Google OAuth client secret (sign-in and the Gmail mail driver).'
   },
+  SITE_ACCESS: {
+    schema: optional,
+    description:
+      "Who can see the public site: 'public', 'unlisted' or 'password'. Overrides Settings → Access."
+  },
+  SITE_PASSWORD: {
+    schema: optional,
+    description: 'Password for the public site. Overrides the one in Settings → Access.'
+  },
   SMTP_HOST: { schema: optional, description: 'SMTP server host for the SMTP mail driver.' },
   SMTP_PORT: { schema: optional, description: 'SMTP server port.' },
   SMTP_SECURE: { schema: optional, description: "Set to 'true' for implicit TLS." },

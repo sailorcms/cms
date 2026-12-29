@@ -23,7 +23,8 @@
     value,
     onChange,
     label,
-    size = 'md'
+    size = 'md',
+    disabled = false
   }: {
     options: Segment<T>[];
     value: T;
@@ -31,6 +32,8 @@
     /** Names the control for assistive tech. */
     label: string;
     size?: 'sm' | 'md';
+    /** Shows the choice without letting it change. */
+    disabled?: boolean;
   } = $props();
 
   const links = $derived(options.every((option) => option.href));
@@ -48,7 +51,7 @@
 
   function step(e: KeyboardEvent) {
     const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (!dir) return;
+    if (!dir || disabled) return;
     e.preventDefault();
     const at = options.findIndex((option) => option.value === value);
     const next = options[(at + dir + options.length) % options.length];
@@ -77,13 +80,21 @@
     {/each}
   </nav>
 {:else}
-  <div role="radiogroup" aria-label={label} tabindex="-1" class={groupClass} onkeydown={step}>
+  <div
+    role="radiogroup"
+    aria-label={label}
+    aria-disabled={disabled || undefined}
+    tabindex="-1"
+    class={[groupClass, disabled && 'cursor-not-allowed']}
+    onkeydown={step}
+  >
     {#each options as option (option.value)}
       {const on = $derived(option.value === value)}
       <button
         type="button"
         role="radio"
         aria-checked={on}
+        {disabled}
         tabindex={on ? 0 : -1}
         aria-label={option.icon ? option.label : undefined}
         title={option.icon ? option.label : undefined}

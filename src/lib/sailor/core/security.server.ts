@@ -13,6 +13,11 @@ export function roleCan(role: string | null | undefined, action: string, resourc
   return permits(roleSettings, role, action, resource);
 }
 
+/** Whether `role`, or any of a comma-separated list, is one of the project's admin roles. */
+export function isAdminRole(role: string | null | undefined): boolean {
+  return (role ?? '').split(',').some((name) => roleSettings.adminRoles.includes(name.trim()));
+}
+
 /**
  * Whether the current request's user may perform `action` on `resource`.
  *

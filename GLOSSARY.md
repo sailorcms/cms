@@ -70,6 +70,16 @@ _Avoid_: side (in the UI and docs; code may name a variable `side` where `audien
 The **Audiences** a **Block** or **Block group** is for. None ticked means everyone.
 _Avoid_: visibility, condition
 
+## Access
+
+**Site access**:
+Who can see the public site: Public, Unlisted (search engines are asked to stay away) or Password. Set in the admin, or by the environment.
+_Avoid_: maintenance mode, lockdown, visibility
+
+**Open page**:
+A page or address anyone can visit while the **Site access** is Password. Search engines are still asked to stay away.
+_Avoid_: exception, whitelist
+
 ## Editing
 
 **Page route**:

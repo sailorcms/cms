@@ -1,12 +1,15 @@
 import { deserialize } from '$app/forms';
 
 /**
- * Post to one of the current page's form actions, e.g. `postAction('save', form)`.
+ * Post to one of the current page's form actions, e.g. `postAction('save', form)`. A list is
+ * sent as one entry per value.
  * Returns the action's result: `success` with its data, or `failure` with its error.
  */
-export async function postAction(action: string, values: Record<string, string> = {}) {
+export async function postAction(action: string, values: Record<string, string | string[]> = {}) {
   const body = new FormData();
-  for (const [key, value] of Object.entries(values)) body.set(key, value);
+  for (const [key, value] of Object.entries(values)) {
+    for (const one of [value].flat()) body.append(key, one);
+  }
   const response = await fetch(`?/${action}`, {
     method: 'POST',
     body,

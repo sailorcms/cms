@@ -6,6 +6,8 @@
 export function envSettingEntries(): Record<string, unknown> {
   const env = process.env;
   const entries: Record<string, unknown> = {
+    'access.level': env.SITE_ACCESS || undefined,
+    'access.password_set': env.SITE_PASSWORD ? true : undefined,
     'storage.provider': env.S3_BUCKET ? 's3' : 'local',
     'storage.providers.s3.bucket': env.S3_BUCKET,
     'storage.providers.s3.region': env.S3_REGION,
