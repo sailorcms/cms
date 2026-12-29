@@ -39,18 +39,18 @@
           description: m.settings_page_description(),
           href: '/sailor/settings',
           icon: Globe
-        },
+        }
+      ]
+    },
+    {
+      label: m.settings_group_access(),
+      items: [
         {
           label: m.settings_nav_access_label(),
           description: m.settings_access_description(),
           href: '/sailor/settings/access',
           icon: Lock
-        }
-      ]
-    },
-    {
-      label: m.settings_group_people(),
-      items: [
+        },
         {
           label: m.settings_nav_roles_label(),
           description: m.settings_roles_description(),

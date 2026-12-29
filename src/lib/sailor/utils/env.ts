@@ -43,11 +43,11 @@ export const sailorEnvVars = {
   SITE_ACCESS: {
     schema: optional,
     description:
-      "Who can see the public site: 'public', 'unlisted' or 'password'. Overrides Settings → Access."
+      "Who can see the public site: 'public', 'unlisted' or 'password'. Overrides Settings → Site access."
   },
   SITE_PASSWORD: {
     schema: optional,
-    description: 'Password for the public site. Overrides the one in Settings → Access.'
+    description: 'Password for the public site. Overrides the one in Settings → Site access.'
   },
   SMTP_HOST: { schema: optional, description: 'SMTP server host for the SMTP mail driver.' },
   SMTP_PORT: { schema: optional, description: 'SMTP server port.' },

@@ -1,4 +1,4 @@
-// Who gets to see the public site: the rules behind Settings → Access. Pure,
+// Who gets to see the public site: the rules behind Settings → Site access. Pure,
 // so they can be tested; reading the setting and answering requests is
 // `site-access.server.ts`.
 

@@ -193,7 +193,7 @@ export interface SailorHookOptions {
   resolveAudience?: (event: RequestEvent) => string | null | undefined;
 
   /**
-   * The page a visitor gets while the site needs a password (Settings → Access), as a
+   * The page a visitor gets while the site needs a password (Settings → Site access), as a
    * whole HTML document, in place of Sailor's own. Its form posts `password` and `next`
    * to `action`; Sailor checks the password and sends the visitor on. The values are
    * escaped, so they go into the HTML as they are. Styles go inline: the site's own
@@ -282,7 +282,7 @@ async function handleSailorRequest(
     event.request.headers.get('accept-language')
   );
 
-  // Settings → Access: a locked site answers here, before anything of it is read
+  // Settings → Site access: a locked site answers here, before anything of it is read
   const access = await localeStore.run(locale, () => guardSite(event, options?.passwordPage));
   if (access instanceof Response) return access;
 

@@ -1,4 +1,4 @@
-// Settings → Access at request time: reads the level, the password and the open
+// Settings → Site access at request time: reads the level, the password and the open
 // pages, and answers requests the visitor may not make. The rules are `rules.ts`.
 
 import { building } from '$app/env';
@@ -284,7 +284,7 @@ async function answerPassword(
 }
 
 /**
- * Hold a request up against Settings → Access: a response when it stops here,
+ * Hold a request up against Settings → Site access: a response when it stops here,
  * else what to stamp on the site's own response (see `stampAccess`). Needs
  * `locals.user`, and the locale set for the page's texts.
  */
