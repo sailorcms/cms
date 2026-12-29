@@ -4,6 +4,7 @@
 // remote function.
 
 import { error, redirect, isHttpError, isRedirect } from '@sveltejs/kit';
+import { can } from 'sailorcms/core/security.server';
 import { loadGlobalItem } from 'sailorcms/core/data/loaders/global-item.server';
 import { previewHref } from 'sailorcms/core/content/item-path.server';
 import { m } from '$sailor/i18n';
@@ -12,6 +13,7 @@ export const load = async ({ params, locals, url }: any) => {
   if (!locals.user?.id) {
     throw redirect(303, '/sailor/auth/login');
   }
+  if (!can('read', 'content')) error(403, 'Access denied');
 
   const { slug, id } = params;
 

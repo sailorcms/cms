@@ -1,10 +1,11 @@
-// No SvelteKit imports needed for this load function
+import { error } from '@sveltejs/kit';
+import { can } from 'sailorcms/core/security.server';
 import type { PageServerLoad } from './$types';
 import type { CollectionDefinition } from '$sailor/generated/types';
 import { fieldConfigurations } from '$sailor/generated/fields';
 
 export const load: PageServerLoad = async () => {
-  // Authentication and admin authorization handled by hooks
+  if (!can('read', 'settings')) error(403, 'Access denied');
 
   // Map collections from field configurations to the format expected by the frontend
   const availableCollections = Object.entries(fieldConfigurations.collections).map(

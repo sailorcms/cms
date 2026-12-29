@@ -1,3 +1,5 @@
+import { error } from '@sveltejs/kit';
+import { can } from 'sailorcms/core/security.server';
 import { getSettings } from 'sailorcms/core/settings/index';
 import {
   StorageProviderFactory,
@@ -8,6 +10,8 @@ import { m } from '$sailor/i18n';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent }) => {
+  if (!can('read', 'settings')) error(403, 'Access denied');
+
   // Get shared settings data from layout
   const { settingsData } = await parent();
 

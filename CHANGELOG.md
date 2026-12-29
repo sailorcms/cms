@@ -24,6 +24,11 @@ All notable changes to SailorCMS are documented here.
 - Settings: Site access and Roles sit together under **Access**, which replaces People.
 - **Let people sign up** moved from General to Roles, and says which role new users get.
 
+### Fixed
+
+- The Database, Storage, Import, Tags and Roles settings pages, and the settings data behind them, need the right to read settings. Before, any signed-in user could open them by address.
+- The globals overview and a global item's edit page need the right to read content.
+
 ## [2.8.0] - 29 December 2026
 
 ### Upgrading

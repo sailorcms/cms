@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { db, collectionTypes, blockTypes, globalTypes } from 'sailorcms/core/db/index.server';
+import { can } from 'sailorcms/core/security.server';
 import { sql } from 'drizzle-orm';
 import * as schema from '$sailor/generated/schema';
 import { fieldsOf, type DefinitionKind } from 'sailorcms/core/content/definitions';
@@ -76,7 +77,7 @@ async function getTableInfo(): Promise<TableInfo[]> {
 }
 
 export const load = async () => {
-  // Authentication and admin authorization handled by hooks
+  if (!can('read', 'settings')) error(403, 'Access denied');
 
   // Get all data in parallel for better performance
   const [tableSchemas, collectionTypesData, blockTypesData, globalTypesData] = await Promise.all([

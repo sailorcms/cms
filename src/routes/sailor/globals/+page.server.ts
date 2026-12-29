@@ -1,7 +1,11 @@
 import type { PageServerLoad } from './$types';
+import { error } from '@sveltejs/kit';
+import { can } from 'sailorcms/core/security.server';
 import { db, globalTypes } from 'sailorcms/core/db/index.server';
 
 export const load: PageServerLoad = async () => {
+  if (!can('read', 'content')) error(403, 'Access denied');
+
   const globalTypesData = await db.select().from(globalTypes).all();
 
   return {

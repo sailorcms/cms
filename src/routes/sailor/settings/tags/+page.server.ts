@@ -1,9 +1,13 @@
+import { error } from '@sveltejs/kit';
+import { can } from 'sailorcms/core/security.server';
 import type { PageServerLoad } from './$types';
 import { TagService } from 'sailorcms/core/services/tag.server';
 import { log } from 'sailorcms/core/utils/logger';
 import type { Pagination } from 'sailorcms/core/types';
 
 export const load: PageServerLoad = async ({ url }) => {
+  if (!can('read', 'settings')) error(403, 'Access denied');
+
   const page = Math.max(1, parseInt(url.searchParams.get('page') || '1'));
   const pageSize = Math.max(1, Math.min(100, parseInt(url.searchParams.get('pageSize') || '20')));
   const searchQuery = url.searchParams.get('search')?.trim() || '';
@@ -31,8 +35,8 @@ export const load: PageServerLoad = async ({ url }) => {
         hasPreviousPage: validPage > 1
       } as Pagination
     };
-  } catch (error) {
-    log.error('Failed to load tags', {}, error as Error);
+  } catch (err) {
+    log.error('Failed to load tags', {}, err as Error);
     return {
       tags: [],
       stats: { total: 0, inUse: 0, unused: 0 },
