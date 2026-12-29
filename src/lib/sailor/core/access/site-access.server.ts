@@ -12,6 +12,7 @@ import { scopesOf } from '../redirects/moved-paths.server';
 import { buildLocalePath } from '../settings/i18n';
 import { isAdminPath } from '../utils/admin-path';
 import { log } from '../utils/logger';
+import { isProxyAddress } from './address';
 import { createAttemptLimit } from './attempts';
 import {
   createPass,
@@ -237,6 +238,21 @@ function clientAddress(event: RequestEvent): string {
   }
 }
 
+/** Whether every visitor seems to come from the proxy, and so shares one limit on tries. */
+export function visitorsShareAddress(event: RequestEvent): boolean {
+  return isProxyAddress(clientAddress(event), event.request.headers.get('x-forwarded-for'));
+}
+
+let warnedOfProxy = false;
+
+function warnOfProxy(event: RequestEvent): void {
+  if (warnedOfProxy || !visitorsShareAddress(event)) return;
+  warnedOfProxy = true;
+  log.warn(
+    "All visitors share one limit on password tries: the server sees its proxy's address, not theirs. Set ADDRESS_HEADER=x-forwarded-for in the server's environment."
+  );
+}
+
 function hasPass(event: RequestEvent, { password }: SiteAccess): boolean {
   return (
     !!password && passIsValid(event.cookies.get(COOKIE), password, env.BETTER_AUTH_SECRET ?? '')
@@ -262,6 +278,7 @@ async function answerPassword(
   const next = safeNext(String(form.get('next') ?? ''), url.origin);
   if (access.level !== 'password') redirect(303, next);
 
+  warnOfProxy(event);
   const address = clientAddress(event);
   if (!attempts.take(address)) return ask(next, 429, m.site_locked_too_many());
   const input = String(form.get('password') ?? '');

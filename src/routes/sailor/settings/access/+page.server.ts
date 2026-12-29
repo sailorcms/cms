@@ -4,6 +4,7 @@ import {
   getSiteAccess,
   MIN_PASSWORD_LENGTH,
   saveSiteAccess,
+  visitorsShareAddress,
   type SaveProblem
 } from 'sailorcms/core/access/site-access.server';
 import { listSitePages } from 'sailorcms/core/access/site-pages.server';
@@ -11,7 +12,7 @@ import { log } from 'sailorcms/core/utils/logger';
 import { m } from '$sailor/i18n';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async (event) => {
   if (!can('read', 'settings')) error(403, 'Access denied');
 
   const access = await getSiteAccess();
@@ -28,6 +29,7 @@ export const load: PageServerLoad = async () => {
     // Never the password itself, only whether there is one
     hasPassword: !!access.password,
     fromEnv: access.fromEnv,
+    sharedAddress: visitorsShareAddress(event),
     canUpdate: can('update', 'settings')
   };
 };

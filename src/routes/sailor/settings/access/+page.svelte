@@ -73,6 +73,11 @@
   {#if data.level === 'password' && !data.hasPassword}
     <Callout icon={TriangleAlert}>{m.settings_access_no_password()}</Callout>
   {/if}
+  {#if values.level === 'password' && data.sharedAddress}
+    <Callout icon={TriangleAlert}>
+      {m.settings_access_shared_address({ setting: 'ADDRESS_HEADER=x-forwarded-for' })}
+    </Callout>
+  {/if}
   <SettingsCard>
     <SettingRow label={m.settings_access_level()} hint={HELP[values.level]()}>
       <SegmentedControl

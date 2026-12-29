@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isProxyAddress } from '../src/lib/sailor/core/access/address';
 import { createAttemptLimit } from '../src/lib/sailor/core/access/attempts';
 import {
   createPass,
@@ -176,6 +177,22 @@ describe('the password', () => {
     ]);
     expect(limit.take('b', 2)).toBe(true);
     expect(limit.take('a', 1001)).toBe(true);
+  });
+});
+
+describe('isProxyAddress', () => {
+  it("tells the proxy's address from the visitor's", () => {
+    expect(isProxyAddress('172.18.0.2', '203.0.113.7')).toBe(true);
+    expect(isProxyAddress('::ffff:10.0.1.5', '1.2.3.4, 203.0.113.7')).toBe(true);
+    expect(isProxyAddress('fd00::2', '203.0.113.7')).toBe(true);
+  });
+
+  it('is quiet when the visitor is known, or there is no proxy', () => {
+    expect(isProxyAddress('203.0.113.7', '1.2.3.4, 203.0.113.7')).toBe(false);
+    expect(isProxyAddress('192.168.1.20', '192.168.1.20')).toBe(false);
+    expect(isProxyAddress('198.51.100.9', '203.0.113.7')).toBe(false);
+    expect(isProxyAddress('127.0.0.1', null)).toBe(false);
+    expect(isProxyAddress('unknown', '203.0.113.7')).toBe(false);
   });
 });
 
