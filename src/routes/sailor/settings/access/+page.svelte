@@ -73,9 +73,9 @@
   {#if data.level === 'password' && !data.hasPassword}
     <Callout icon={TriangleAlert}>{m.settings_access_no_password()}</Callout>
   {/if}
-  {#if values.level === 'password' && data.sharedAddress}
+  {#if values.level === 'password' && data.addressHeader}
     <Callout icon={TriangleAlert}>
-      {m.settings_access_shared_address({ setting: 'ADDRESS_HEADER=x-forwarded-for' })}
+      {m.settings_access_shared_address({ setting: `ADDRESS_HEADER=${data.addressHeader}` })}
     </Callout>
   {/if}
   <SettingsCard>

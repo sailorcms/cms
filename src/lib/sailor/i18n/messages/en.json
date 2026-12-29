@@ -1434,7 +1434,7 @@
   "settings_access_password_field_help": "One password for everyone you invite. A new one signs out those who used the old one.",
   "settings_access_password_keep": "Leave empty to keep the current password",
   "settings_access_no_password": "No password is set, so only admin roles get in.",
-  "settings_access_shared_address": "All visitors share one limit on password tries, so one person guessing wrong can lock out the rest. Set {setting} in the server’s environment and restart it.",
+  "settings_access_shared_address": "Visitors share one limit on password tries, so one person guessing wrong can lock out the rest. Set {setting} in the server’s environment and restart it.",
   "settings_access_open_pages": "Open pages",
   "settings_access_open_pages_help": "Open to everyone, but not listed by search engines. A picked page stays open if its address changes. End an address with /* to include the pages under it. Images and files can always be opened by their direct address.",
   "settings_access_open_pages_empty": "No open pages",

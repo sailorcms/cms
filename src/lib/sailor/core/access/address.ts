@@ -13,12 +13,16 @@ const PRIVATE = [
 const plain = (address: string) => address.trim().replace(/^::ffff:/i, '');
 
 /**
- * Whether the server takes its proxy for the visitor: `address`, what it calls the
- * visitor's, is a private one, and not the one the proxy says it forwards for. Every
- * visitor then has the same address, until `ADDRESS_HEADER` is set.
+ * The header `ADDRESS_HEADER` should name, when `address`, what the server calls the
+ * visitor's, belongs to something in between; null when it looks right. Every visitor
+ * behind it otherwise counts as one.
  */
-export function isProxyAddress(address: string, forwardedFor: string | null): boolean {
-  const visitor = plain(forwardedFor?.split(',').at(-1) ?? '');
+export function missingAddressHeader(address: string, headers: Headers): string | null {
   const seen = plain(address);
-  return !!visitor && visitor !== seen && PRIVATE.some((range) => range.test(seen));
+  // Cloudflare's own word for the visitor, where `x-forwarded-for` may end in Cloudflare
+  const cloudflare = plain(headers.get('cf-connecting-ip') ?? '');
+  if (cloudflare) return cloudflare === seen ? null : 'cf-connecting-ip';
+  const forwarded = plain(headers.get('x-forwarded-for')?.split(',').at(-1) ?? '');
+  const behindProxy = forwarded && forwarded !== seen && PRIVATE.some((range) => range.test(seen));
+  return behindProxy ? 'x-forwarded-for' : null;
 }

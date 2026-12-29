@@ -1434,7 +1434,7 @@
   "settings_access_password_field_help": "Ett passord for alle du inviterer. Et nytt logger ut dem som brukte det gamle.",
   "settings_access_password_keep": "La stå tomt for å beholde passordet",
   "settings_access_no_password": "Ingen passord er satt, så bare adminroller kommer inn.",
-  "settings_access_shared_address": "Alle besøkende deler én grense for passordforsøk, så én som gjetter feil kan stenge ute resten. Sett {setting} i serverens miljø og start den på nytt.",
+  "settings_access_shared_address": "Besøkende deler én grense for passordforsøk, så én som gjetter feil kan stenge ute resten. Sett {setting} i serverens miljø og start den på nytt.",
   "settings_access_open_pages": "Åpne sider",
   "settings_access_open_pages_help": "Åpne for alle, men ikke synlige i søkemotorer. En side du velger, forblir åpen om adressen endres. Avslutt en adresse med /* for å ta med sidene under. Bilder og filer kan alltid åpnes med direkte adresse.",
   "settings_access_open_pages_empty": "Ingen åpne sider",

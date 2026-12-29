@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isProxyAddress } from '../src/lib/sailor/core/access/address';
+import { missingAddressHeader } from '../src/lib/sailor/core/access/address';
 import { createAttemptLimit } from '../src/lib/sailor/core/access/attempts';
 import {
   createPass,
@@ -180,19 +180,29 @@ describe('the password', () => {
   });
 });
 
-describe('isProxyAddress', () => {
-  it("tells the proxy's address from the visitor's", () => {
-    expect(isProxyAddress('172.18.0.2', '203.0.113.7')).toBe(true);
-    expect(isProxyAddress('::ffff:10.0.1.5', '1.2.3.4, 203.0.113.7')).toBe(true);
-    expect(isProxyAddress('fd00::2', '203.0.113.7')).toBe(true);
+describe('missingAddressHeader', () => {
+  const missing = (address: string, headers: Record<string, string> = {}) =>
+    missingAddressHeader(address, new Headers(headers));
+
+  it("tells a proxy's address from the visitor's", () => {
+    const headers = { 'x-forwarded-for': '1.2.3.4, 203.0.113.7' };
+    for (const address of ['172.18.0.2', '::ffff:10.0.1.5', 'fd00::2']) {
+      expect(missing(address, headers), address).toBe('x-forwarded-for');
+    }
+  });
+
+  it("asks for Cloudflare's header behind Cloudflare, whatever is set now", () => {
+    const headers = { 'x-forwarded-for': '172.68.1.1', 'cf-connecting-ip': '203.0.113.7' };
+    expect(missing('172.18.0.2', headers)).toBe('cf-connecting-ip');
+    expect(missing('172.68.1.1', headers)).toBe('cf-connecting-ip');
+    expect(missing('203.0.113.7', headers)).toBeNull();
   });
 
   it('is quiet when the visitor is known, or there is no proxy', () => {
-    expect(isProxyAddress('203.0.113.7', '1.2.3.4, 203.0.113.7')).toBe(false);
-    expect(isProxyAddress('192.168.1.20', '192.168.1.20')).toBe(false);
-    expect(isProxyAddress('198.51.100.9', '203.0.113.7')).toBe(false);
-    expect(isProxyAddress('127.0.0.1', null)).toBe(false);
-    expect(isProxyAddress('unknown', '203.0.113.7')).toBe(false);
+    expect(missing('203.0.113.7', { 'x-forwarded-for': '1.2.3.4, 203.0.113.7' })).toBeNull();
+    expect(missing('192.168.1.20', { 'x-forwarded-for': '192.168.1.20' })).toBeNull();
+    expect(missing('198.51.100.9', { 'x-forwarded-for': '203.0.113.7' })).toBeNull();
+    expect(missing('127.0.0.1')).toBeNull();
   });
 });
 

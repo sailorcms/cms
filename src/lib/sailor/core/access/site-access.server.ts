@@ -12,7 +12,7 @@ import { scopesOf } from '../redirects/moved-paths.server';
 import { buildLocalePath } from '../settings/i18n';
 import { isAdminPath } from '../utils/admin-path';
 import { log } from '../utils/logger';
-import { isProxyAddress } from './address';
+import { missingAddressHeader } from './address';
 import { createAttemptLimit } from './attempts';
 import {
   createPass,
@@ -238,18 +238,19 @@ function clientAddress(event: RequestEvent): string {
   }
 }
 
-/** Whether every visitor seems to come from the proxy, and so shares one limit on tries. */
-export function visitorsShareAddress(event: RequestEvent): boolean {
-  return isProxyAddress(clientAddress(event), event.request.headers.get('x-forwarded-for'));
+/** The header that would tell visitors apart, when they now share one limit on tries (see `address.ts`). */
+export function addressHeaderFor(event: RequestEvent): string | null {
+  return missingAddressHeader(clientAddress(event), event.request.headers);
 }
 
 let warnedOfProxy = false;
 
+/** Names no header: these come from anyone, and the wrong one would let visitors fake their address. */
 function warnOfProxy(event: RequestEvent): void {
-  if (warnedOfProxy || !visitorsShareAddress(event)) return;
+  if (warnedOfProxy || !addressHeaderFor(event)) return;
   warnedOfProxy = true;
   log.warn(
-    "All visitors share one limit on password tries: the server sees its proxy's address, not theirs. Set ADDRESS_HEADER=x-forwarded-for in the server's environment."
+    "Visitors may share one limit on password tries: the server seems to see a proxy's address, not theirs. Settings → Site access shows how to set ADDRESS_HEADER."
   );
 }
 

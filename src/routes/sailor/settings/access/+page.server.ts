@@ -1,10 +1,10 @@
 import { error, fail } from '@sveltejs/kit';
 import { can } from 'sailorcms/core/security.server';
 import {
+  addressHeaderFor,
   getSiteAccess,
   MIN_PASSWORD_LENGTH,
   saveSiteAccess,
-  visitorsShareAddress,
   type SaveProblem
 } from 'sailorcms/core/access/site-access.server';
 import { listSitePages } from 'sailorcms/core/access/site-pages.server';
@@ -29,7 +29,8 @@ export const load: PageServerLoad = async (event) => {
     // Never the password itself, only whether there is one
     hasPassword: !!access.password,
     fromEnv: access.fromEnv,
-    sharedAddress: visitorsShareAddress(event),
+    // From the admin's own request, which came the same way as the visitors'
+    addressHeader: addressHeaderFor(event),
     canUpdate: can('update', 'settings')
   };
 };
