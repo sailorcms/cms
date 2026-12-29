@@ -196,7 +196,8 @@ export interface SailorHookOptions {
    * The page a visitor gets while the site needs a password (Settings → Site access), as a
    * whole HTML document, in place of Sailor's own. Its form posts `password` and `next`
    * to `action`; Sailor checks the password and sends the visitor on. The values are
-   * escaped, so they go into the HTML as they are. Styles go inline: the site's own
+   * escaped, so they go into the HTML as they are. For words of your own, `errorCode`
+   * says which error it was: `wrong` or `too_many`. Styles go inline: the site's own
    * routes are locked.
    *
    * ```ts

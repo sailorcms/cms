@@ -29,6 +29,9 @@ export interface PasswordPageText {
   button: string;
 }
 
+/** What was wrong with the last try: not the password, or too many tries to check it. */
+export type PasswordPageError = 'wrong' | 'too_many';
+
 export interface PasswordPageOptions {
   /** The visitor's language among the admin's, which `text` and `error` are in. */
   lang: string;
@@ -37,8 +40,10 @@ export interface PasswordPageOptions {
   /** The page asked for, to go back to. */
   next: string;
   text: PasswordPageText;
-  /** What was wrong with the last try, if there was one. */
+  /** What was wrong with the last try, if there was one, in the visitor's language. */
   error?: string;
+  /** Which error it was, for a page with its own words. Set whenever `error` is. */
+  errorCode?: PasswordPageError;
 }
 
 /** The same values, safe to put in HTML: `next` holds what the visitor's address says. */
@@ -54,7 +59,8 @@ export function escapePasswordPage(options: PasswordPageOptions): PasswordPageOp
       label: escape(label),
       button: escape(button)
     },
-    error: options.error && escape(options.error)
+    error: options.error && escape(options.error),
+    errorCode: options.errorCode
   };
 }
 

@@ -216,6 +216,11 @@ describe('the password page', () => {
     });
     expect(options.next).not.toMatch(/[<>"']/);
     expect(options.error).toBeUndefined();
+    expect(options.errorCode).toBeUndefined();
+    expect(escapePasswordPage({ ...options, error: "isn't", errorCode: 'wrong' })).toMatchObject({
+      error: 'isn&#39;t',
+      errorCode: 'wrong'
+    });
     // Escaped once, not twice
     expect(renderPasswordPage(options)).toContain('a=1&#38;b=2');
   });

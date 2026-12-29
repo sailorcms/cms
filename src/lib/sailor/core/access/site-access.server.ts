@@ -21,7 +21,12 @@ import {
   passwordMatches,
   type SitePassword
 } from './password';
-import { escapePasswordPage, renderPasswordPage, type PasswordPageOptions } from './password-page';
+import {
+  escapePasswordPage,
+  renderPasswordPage,
+  type PasswordPageError,
+  type PasswordPageOptions
+} from './password-page';
 import {
   decideAccess,
   isAccessLevel,
@@ -196,12 +201,12 @@ export type PasswordPage = (
   event: RequestEvent
 ) => string | Promise<string>;
 
-type AskPassword = (next: string, status?: number, problem?: string) => Promise<Response>;
+type AskPassword = (next: string, errorCode?: PasswordPageError) => Promise<Response>;
 
 /** Answers with the site's own page, or the built-in one when it has none or it fails. */
 function passwordAsker(event: RequestEvent, custom?: PasswordPage): AskPassword {
-  return async (next, status = 401, problem) => {
-    const options = passwordPageOptions(next, problem);
+  return async (next, errorCode) => {
+    const options = passwordPageOptions(next, errorCode);
     let html: string | null = null;
     try {
       html = (await custom?.(options, event)) || null;
@@ -209,18 +214,24 @@ function passwordAsker(event: RequestEvent, custom?: PasswordPage): AskPassword 
       log.error('passwordPage threw; showing the built-in page', {}, err as Error);
     }
     return new Response(html ?? renderPasswordPage(options), {
-      status,
+      status: errorCode === 'too_many' ? 429 : 401,
       headers: { ...PRIVATE_HEADERS, 'content-type': 'text/html; charset=utf-8' }
     });
   };
 }
 
-function passwordPageOptions(next: string, problem?: string): PasswordPageOptions {
+const ERROR_TEXT: Record<PasswordPageError, () => string> = {
+  wrong: m.site_locked_wrong,
+  too_many: m.site_locked_too_many
+};
+
+function passwordPageOptions(next: string, errorCode?: PasswordPageError): PasswordPageOptions {
   return escapePasswordPage({
     lang: getLocale(),
     action: ACCESS_PATH,
     next,
-    error: problem,
+    error: errorCode && ERROR_TEXT[errorCode](),
+    errorCode,
     text: {
       title: m.site_locked_title(),
       description: m.site_locked_description(),
@@ -281,13 +292,13 @@ async function answerPassword(
 
   warnOfProxy(event);
   const address = clientAddress(event);
-  if (!attempts.take(address)) return ask(next, 429, m.site_locked_too_many());
+  if (!attempts.take(address)) return ask(next, 'too_many');
   const input = String(form.get('password') ?? '');
   const matches =
     !!access.password &&
     input.length <= MAX_PASSWORD_LENGTH &&
     (await passwordMatches(input, access.password));
-  if (!matches) return ask(next, 401, m.site_locked_wrong());
+  if (!matches) return ask(next, 'wrong');
 
   attempts.clear(address);
   const expires = Date.now() + PASS_DAYS * 86_400_000;

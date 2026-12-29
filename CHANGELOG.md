@@ -16,7 +16,7 @@ All notable changes to SailorCMS are documented here.
 - Password covers pages, endpoints, data requests and remote functions. `/sailor` stays reachable, and admin roles skip it. Files opened by their direct address aren't covered.
 - Open pages can be visited without the password: pick them from the site, or type an address such as `/privacy` or `/campaign/*`.
 - `SITE_ACCESS` and `SITE_PASSWORD` override the admin, for staging.
-- `passwordPage` in `handleSailorHooks` gives the site its own password page.
+- `passwordPage` in `handleSailorHooks` gives the site its own password page, with `errorCode` (`wrong` or `too_many`) beside the error text.
 - The admin menu shows an alert while the site isn't Public, and the Site access page warns when visitors share the proxy's address.
 
 ### Changed
