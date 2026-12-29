@@ -2,6 +2,50 @@
 
 All notable changes to SailorCMS are documented here.
 
+## [2.8.0] - 29 December 2026
+
+### Upgrading
+
+- Point the dependency at `github:sailorcms/cms` (the old repository redirects).
+- Svelte 5.61 or later is required.
+- Run `npx sailor core:update` for the new admin routes and messages, then `npx sailor db:update` to add `audiences` to block groups and every block table. Restart the dev server afterwards.
+
+### Added
+
+- Audiences: declare kinds of visitors in `content.audiences`, and pick who a block or group is **Shown to** in its settings. None ticked means everyone.
+- Visitors choose their audience on the page, with no reload: `sailorcms/utils/audience` gives `audience.current`, `setAudience`, `watchAudience`, `audienceHref` and `imageLoading`; `blockAttrs` and `blockGroupAttrs` add `data-audiences`. Sites that pick on the server use `resolveAudience` and `visibleBlocks`.
+- The **Audience** menu in the editor's header, after the language, shows only what that audience sees, in the page route and the editor.
+- MCP reads and writes audiences as lists and refuses unknown ones.
+- Every page header links to the website once the site address is set: a collection's own path on its list and new items, the front page elsewhere.
+- The items panel lists 15 at a time, with **Show more**.
+- Rich text grows with its text, shows words, characters and reading time, and opens in a full-window writing mode.
+- The Sailor version shows on the help page and in the user menu.
+- File details open the original in a new tab, with copy link beside it.
+- Focus mode shows one 'n of m shown' line with **Show all**.
+
+### Changed
+
+- Docs moved to [sailorcms.io/docs](https://sailorcms.io/docs) (`sailorcms/docs`); help links point there.
+- The editor opens with the menu as an icon rail, opened and closed from a tab on its edge. Side panels sit at the window edges, left panels are one 288px width, and list pages run full width, all with one 24px gutter.
+- Power editing is now **Compact**; a saved choice carries over.
+- Readability: teal text, faded text and rows have more contrast, in dark mode too; filled teal buttons deepen on hover; the rich text editor uses the theme colours, so inline code reads in dark mode; field labels are muted; fields on cards sit a step in from the card.
+- shadcn-svelte 1.8.2 for every ui component.
+- The front page switch comes first in the item's settings panel, as 'Use as the site's home page'.
+- The logbook filter uses the shared segmented control and remembers its choice; segment labels don't wrap.
+- Menu alerts sit at the foot of the menu.
+- Revisions name audiences, and their diffs ignore row timestamps and removed fields.
+- `.env.example` and `core:init` describe a local SQLite file only; Postgres isn't supported yet.
+- `db:update` runs the generator from its own package, not whichever `sailor` `npx` finds.
+- Dependencies: SvelteKit 3.5.3, Svelte 5.62, Vite 8.4.4, Better Auth 1.7.31, bits-ui 2.24.2, Tiptap 3.35.3.
+
+### Fixed
+
+- Switching items in the items panel, or with J and K, showed the previous item's content.
+- Only `/sailor` and `/sailor/…` are the admin, so a site's own `/sailorcms` page is no longer behind sign-in.
+- Related items show only the empty message when there are none.
+- The page route shows untitled blocks by name in the normal text colour.
+- No Svelte 5.61 and 5.62 deprecation warnings (`{@const}`, `{#await}`, `class:`).
+
 ## [2.7.0] - 17 December 2026
 
 ### Upgrading
