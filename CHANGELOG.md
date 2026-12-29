@@ -2,6 +2,27 @@
 
 All notable changes to SailorCMS are documented here.
 
+## [2.9.0] - Unreleased
+
+### Upgrading
+
+- Run `npx sailor core:update` for the new settings page and messages. No database change.
+- Sailor now reads `SITE_ACCESS` and `SITE_PASSWORD`; check that your site doesn't use those names for something else.
+- Behind a proxy, set `ADDRESS_HEADER=x-forwarded-for` in the server's environment (`cf-connecting-ip` behind Cloudflare), so visitors don't share one limit on password tries.
+
+### Added
+
+- **Settings → Site access**: Public, Unlisted (asks search engines to stay away) or Password. Sites stay Public until you change it.
+- Password covers pages, endpoints, data requests and remote functions. `/sailor` stays reachable, and admin roles skip it. Files opened by their direct address aren't covered.
+- Open pages can be visited without the password: pick them from the site, or type an address such as `/privacy` or `/campaign/*`.
+- `SITE_ACCESS` and `SITE_PASSWORD` override the admin, for staging.
+- `passwordPage` in `handleSailorHooks` gives the site its own password page.
+- The admin menu shows an alert while the site isn't Public, and the Site access page warns when visitors share the proxy's address.
+
+### Changed
+
+- Settings: Site access and Roles sit together under **Access**, which replaces People.
+
 ## [2.8.0] - 29 December 2026
 
 ### Upgrading
